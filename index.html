@@ -1,0 +1,2166 @@
+```html
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Công cụ tính VAT 8%</title>
+
+    <style>
+        /* ==============================
+           RESET
+        ============================== */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+
+        /* ==============================
+           BODY
+        ============================== */
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+
+            min-height: 100vh;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #eef8f5 0%,
+                    #f5f9ff 50%,
+                    #eef4ff 100%
+                );
+
+            color: #263238;
+
+            padding: 30px 15px;
+        }
+
+
+        /* ==============================
+           CONTAINER
+        ============================== */
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+
+            margin: auto;
+        }
+
+
+        /* ==============================
+           HEADER
+        ============================== */
+
+        .header {
+            text-align: center;
+
+            margin-bottom: 25px;
+        }
+
+        .header-icon {
+            width: 70px;
+            height: 70px;
+
+            margin: 0 auto 15px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 20px;
+
+            background: #dff4ee;
+
+            font-size: 34px;
+
+            box-shadow:
+                0 8px 20px rgba(31, 120, 98, 0.12);
+        }
+
+        .header h1 {
+            color: #176b5b;
+
+            font-size: 32px;
+
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #718096;
+
+            font-size: 15px;
+        }
+
+
+        /* ==============================
+           CARD
+        ============================== */
+
+        .card {
+            background: rgba(255, 255, 255, 0.96);
+
+            border: 1px solid #dcebe7;
+
+            border-radius: 22px;
+
+            padding: 28px;
+
+            margin-bottom: 20px;
+
+            box-shadow:
+                0 12px 35px rgba(37, 82, 73, 0.10);
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+
+            gap: 10px;
+
+            margin-bottom: 22px;
+        }
+
+        .card-title .icon {
+            width: 42px;
+            height: 42px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 12px;
+
+            background: #e7f5f1;
+
+            font-size: 20px;
+        }
+
+        .card-title h2 {
+            color: #176b5b;
+
+            font-size: 20px;
+        }
+
+
+        /* ==============================
+           VAT BADGE
+        ============================== */
+
+        .vat-badge {
+            display: inline-flex;
+
+            align-items: center;
+
+            gap: 6px;
+
+            padding: 7px 12px;
+
+            margin-bottom: 18px;
+
+            border-radius: 30px;
+
+            background: #e5f5f0;
+
+            color: #176b5b;
+
+            font-size: 13px;
+
+            font-weight: bold;
+        }
+
+
+        /* ==============================
+           INPUT
+        ============================== */
+
+        .input-group {
+            margin-bottom: 18px;
+        }
+
+        .input-group label {
+            display: block;
+
+            margin-bottom: 8px;
+
+            color: #455a64;
+
+            font-size: 14px;
+
+            font-weight: bold;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+
+            padding: 16px 55px 16px 16px;
+
+            border: 2px solid #dce8e5;
+
+            border-radius: 13px;
+
+            outline: none;
+
+            background: #fbfdfd;
+
+            color: #263238;
+
+            font-size: 18px;
+
+            transition: all 0.25s;
+        }
+
+        .input-wrapper input:focus {
+            border-color: #3baa90;
+
+            background: #ffffff;
+
+            box-shadow:
+                0 0 0 4px rgba(59, 170, 144, 0.10);
+        }
+
+        .currency {
+            position: absolute;
+
+            right: 16px;
+
+            top: 50%;
+
+            transform: translateY(-50%);
+
+            color: #90a4ae;
+
+            font-weight: bold;
+
+            pointer-events: none;
+        }
+
+
+        /* ==============================
+           BUTTON
+        ============================== */
+
+        .buttons {
+            display: grid;
+
+            grid-template-columns: 1fr 1fr;
+
+            gap: 12px;
+
+            margin-top: 12px;
+        }
+
+        button {
+            border: none;
+
+            padding: 14px 16px;
+
+            border-radius: 12px;
+
+            font-size: 15px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: #238b73;
+
+            color: white;
+
+            box-shadow:
+                0 6px 15px rgba(35, 139, 115, 0.20);
+        }
+
+        .btn-primary:hover {
+            background: #1d765f;
+        }
+
+        .btn-clear {
+            background: #eef2f4;
+
+            color: #546e7a;
+        }
+
+        .btn-copy {
+            background: #e7f0ff;
+
+            color: #285b9e;
+        }
+
+
+        /* ==============================
+           RESULT
+        ============================== */
+
+        .result {
+            display: none;
+
+            margin-top: 22px;
+
+            animation: fadeIn 0.3s ease;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+
+        /* ==============================
+           RESULT BOX
+        ============================== */
+
+        .result-box {
+            background: #f7fbfa;
+
+            border: 1px solid #d9ebe6;
+
+            border-radius: 16px;
+
+            padding: 8px 18px;
+        }
+
+        .result-row {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            gap: 20px;
+
+            padding: 14px 0;
+
+            border-bottom: 1px dashed #cfdfdb;
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            color: #718096;
+
+            font-size: 14px;
+        }
+
+        .result-value {
+            color: #176b5b;
+
+            font-size: 19px;
+
+            font-weight: bold;
+
+            text-align: right;
+        }
+
+
+        /* ==============================
+           TOTAL
+        ============================== */
+
+        .total {
+            margin-top: 14px;
+
+            padding: 22px;
+
+            text-align: center;
+
+            border-radius: 17px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #176b5b,
+                    #2ca88b
+                );
+
+            color: white;
+
+            box-shadow:
+                0 8px 20px rgba(31, 120, 98, 0.18);
+        }
+
+        .total-label {
+            display: block;
+
+            margin-bottom: 8px;
+
+            font-size: 12px;
+
+            letter-spacing: 0.5px;
+
+            opacity: 0.85;
+        }
+
+        .total-value {
+            display: block;
+
+            font-size: 30px;
+
+            font-weight: bold;
+        }
+
+
+        /* ==============================
+           MONEY IN WORDS
+        ============================== */
+
+        .reading {
+            margin-top: 15px;
+
+            padding: 17px;
+
+            border-radius: 15px;
+
+            background: #fffaf0;
+
+            border: 1px solid #f0dfb9;
+        }
+
+        .reading-title {
+            margin-bottom: 8px;
+
+            color: #9a6500;
+
+            font-size: 14px;
+
+            font-weight: bold;
+        }
+
+        .reading-text {
+            color: #604d2e;
+
+            font-size: 16px;
+
+            line-height: 1.6;
+
+            font-weight: 500;
+        }
+
+
+        /* ==============================
+           COPY AREA
+        ============================== */
+
+        .copy-area {
+            margin-top: 12px;
+        }
+
+        .copy-area button {
+            width: 100%;
+        }
+
+
+        /* ==============================
+           NOTE
+        ============================== */
+
+        .note {
+            margin-top: 15px;
+
+            padding: 13px 15px;
+
+            border-radius: 12px;
+
+            background: #f4f7f8;
+
+            color: #78909c;
+
+            font-size: 13px;
+
+            line-height: 1.5;
+        }
+
+
+        /* ==============================
+           FOOTER
+        ============================== */
+
+        .footer {
+            text-align: center;
+
+            padding: 5px;
+
+            color: #90a4ae;
+
+            font-size: 13px;
+        }
+
+
+        /* ==============================
+           MOBILE
+        ============================== */
+
+        @media (max-width: 600px) {
+
+            body {
+                padding: 20px 12px;
+            }
+
+            .header h1 {
+                font-size: 26px;
+            }
+
+            .card {
+                padding: 20px;
+
+                border-radius: 18px;
+            }
+
+            .buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .result-row {
+                flex-direction: column;
+
+                align-items: flex-start;
+
+                gap: 5px;
+            }
+
+            .result-value {
+                text-align: left;
+            }
+
+            .total-value {
+                font-size: 25px;
+            }
+        }
+    
+        /* ==============================
+           TRA CỨU TÊN XUẤT HÓA ĐƠN
+        ============================== */
+
+        .invoice-search-card {
+            margin-top: 20px;
+        }
+
+        .search-help {
+            margin: -8px 0 18px;
+            color: #78909c;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .search-row {
+            display: grid;
+            grid-template-columns: 1fr 150px;
+            gap: 12px;
+        }
+
+        .search-row input {
+            width: 100%;
+            padding: 15px 16px;
+            border: 2px solid #dce8e5;
+            border-radius: 13px;
+            outline: none;
+            background: #fbfdfd;
+            color: #263238;
+            font-size: 16px;
+            transition: all 0.25s;
+        }
+
+        .search-row input:focus {
+            border-color: #3baa90;
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(59, 170, 144, 0.10);
+        }
+
+        .search-status {
+            margin-top: 12px;
+            color: #718096;
+            font-size: 13px;
+        }
+
+        .invoice-dialog {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            padding: 20px;
+            background: rgba(20, 35, 32, 0.52);
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .invoice-dialog.show {
+            display: flex;
+        }
+
+        .invoice-dialog-box {
+            width: min(900px, 100%);
+            max-height: 88vh;
+            overflow: hidden;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,.22);
+            animation: fadeIn 0.22s ease;
+        }
+
+        .invoice-dialog-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 18px 20px;
+            border-bottom: 1px solid #e5eeeb;
+        }
+
+        .invoice-dialog-header h3 {
+            margin: 0;
+            color: #176b5b;
+            font-size: 19px;
+        }
+
+        .invoice-close {
+            width: 38px;
+            height: 38px;
+            padding: 0;
+            border-radius: 50%;
+            background: #eef2f4;
+            color: #546e7a;
+            font-size: 22px;
+            line-height: 1;
+        }
+
+        .invoice-dialog-content {
+            padding: 18px 20px 22px;
+            overflow: auto;
+            max-height: calc(88vh - 78px);
+        }
+
+        .invoice-result {
+            border: 1px solid #dcebe7;
+            border-radius: 14px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            background: #fbfdfd;
+        }
+
+        .invoice-result-title {
+            padding: 11px 14px;
+            background: #eef8f5;
+            color: #176b5b;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .invoice-table-wrap {
+            overflow-x: auto;
+        }
+
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 560px;
+        }
+
+        .invoice-table th,
+        .invoice-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #edf2f0;
+            text-align: left;
+            vertical-align: top;
+            font-size: 13px;
+        }
+
+        .invoice-table th {
+            color: #546e7a;
+            background: #f7fbfa;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .invoice-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .invoice-copy-btn { margin: 0 14px 14px; padding: 9px 14px; background: #e7f0ff; color: #285b9e; font-size: 13px; border-radius: 10px; }
+        .invoice-copy-btn:hover { background: #d9e8ff; }
+
+        .invoice-empty {
+            padding: 30px 10px;
+            text-align: center;
+            color: #78909c;
+        }
+
+        @media (max-width: 600px) {
+            .search-row {
+                grid-template-columns: 1fr;
+            }
+
+            .invoice-dialog {
+                padding: 10px;
+            }
+
+            .invoice-dialog-box {
+                max-height: 92vh;
+                border-radius: 16px;
+            }
+
+            .invoice-dialog-content {
+                max-height: calc(92vh - 78px);
+                padding: 14px;
+            }
+        }
+
+    
+        .search-filter {
+            margin-top: 16px;
+        }
+
+        .search-filter label {
+            display: block;
+            margin-bottom: 8px;
+            color: #455a64;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .search-filter select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #dce8e5;
+            border-radius: 13px;
+            outline: none;
+            background: #fbfdfd;
+            color: #263238;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .search-filter select:focus {
+            border-color: #3baa90;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(59, 170, 144, 0.10);
+        }
+
+        .filter-badge {
+            display: inline-block;
+            margin: 10px 0 0;
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: #e7f5f1;
+            color: #176b5b;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+    
+/* ===== Layout tính VAT: VAT và Không VAT cùng một hàng ===== */
+.vat-calculator-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+}
+
+.vat-calculator-grid > .card {
+    width: 100%;
+    min-width: 0;
+}
+
+@media (max-width: 800px) {
+    .vat-calculator-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+</style>
+</head>
+
+
+<body>
+
+<div class="container">
+
+
+    <!-- ==============================
+         HEADER
+    ============================== -->
+
+    <div class="header">
+
+        <div class="header-icon">
+            🧮
+        </div>
+
+        <h1>
+            Tính Giá VAT 8%
+        </h1>
+
+        <p>
+            Tính nhanh giá trước VAT, sau VAT và đọc số tiền bằng chữ
+        </p>
+
+    </div>
+
+
+
+    <!-- ==============================
+         CARD 1
+         TRƯỚC VAT → SAU VAT
+    ============================== -->
+
+    <div class="vat-calculator-grid">
+<div class="card">
+
+        <div class="card-title">
+
+            <div class="icon">
+                💰
+            </div>
+
+            <h2>
+                Tính giá sau VAT
+            </h2>
+
+        </div>
+
+
+        <div class="vat-badge">
+            ✓ Thuế VAT: 8%
+        </div>
+
+
+        <div class="input-group">
+
+            <label for="beforeVat">
+                Giá trước VAT
+            </label>
+
+            <div class="input-wrapper">
+
+                <input
+                    type="text"
+                    id="beforeVat"
+                    placeholder="Nhập số tiền..."
+                    inputmode="numeric"
+                    autocomplete="off"
+                >
+
+                <span class="currency">
+                    VNĐ
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="buttons">
+
+            <button
+                class="btn-primary"
+                onclick="calculateBeforeVat()"
+            >
+                Tính giá sau VAT
+            </button>
+
+            <button
+                class="btn-clear"
+                onclick="clearBeforeVat()"
+            >
+                Xóa
+            </button>
+
+        </div>
+
+
+
+        <!-- RESULT -->
+
+        <div
+            id="resultBefore"
+            class="result"
+        >
+
+            <div class="result-box">
+
+                <div class="result-row">
+
+                    <span class="result-label">
+                        Giá trước VAT
+                    </span>
+
+                    <span
+                        id="beforeValue"
+                        class="result-value"
+                    >
+                        0 đ
+                    </span>
+
+                </div>
+
+
+                <div class="result-row">
+
+                    <span class="result-label">
+                        Tiền VAT 8%
+                    </span>
+
+                    <span
+                        id="vatValue"
+                        class="result-value"
+                    >
+                        0 đ
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="total">
+
+                <span class="total-label">
+                    GIÁ SAU VAT 8%
+                </span>
+
+                <strong
+                    id="afterValue"
+                    class="total-value"
+                >
+                    0 đ
+                </strong>
+
+            </div>
+
+
+            <div class="reading">
+
+                <div class="reading-title">
+                    📝 Giá bằng chữ
+                </div>
+
+                <div
+                    id="readingText"
+                    class="reading-text"
+                >
+                    Chưa có kết quả.
+                </div>
+
+            </div>
+
+
+            <div class="copy-area">
+
+                <button
+                    class="btn-copy"
+                    onclick="copyAfterVat()"
+                >
+                    📋 Sao chép giá sau VAT
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- ==============================
+         CARD 2
+         SAU VAT → TRƯỚC VAT
+    ============================== -->
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <div class="icon">
+                🔄
+            </div>
+
+            <h2>
+                Tính ngược giá trước VAT
+            </h2>
+
+        </div>
+
+
+        <div class="input-group">
+
+            <label for="afterVat">
+                Giá đã bao gồm VAT 8%
+            </label>
+
+            <div class="input-wrapper">
+
+                <input
+                    type="text"
+                    id="afterVat"
+                    placeholder="Nhập số tiền..."
+                    inputmode="numeric"
+                    autocomplete="off"
+                >
+
+                <span class="currency">
+                    VNĐ
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="buttons">
+
+            <button
+                class="btn-primary"
+                onclick="calculateAfterVat()"
+            >
+                Tính giá trước VAT
+            </button>
+
+            <button
+                class="btn-clear"
+                onclick="clearAfterVat()"
+            >
+                Xóa
+            </button>
+
+        </div>
+
+
+
+        <!-- RESULT -->
+
+        <div
+            id="resultAfter"
+            class="result"
+        >
+
+            <div class="result-box">
+
+                <div class="result-row">
+
+                    <span class="result-label">
+                        Giá sau VAT
+                    </span>
+
+                    <span
+                        id="afterInputValue"
+                        class="result-value"
+                    >
+                        0 đ
+                    </span>
+
+                </div>
+
+
+                <div class="result-row">
+
+                    <span class="result-label">
+                        Tiền VAT 8%
+                    </span>
+
+                    <span
+                        id="vatReverseValue"
+                        class="result-value"
+                    >
+                        0 đ
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="total">
+
+                <span class="total-label">
+                    GIÁ TRƯỚC VAT
+                </span>
+
+                <strong
+                    id="beforeReverseValue"
+                    class="total-value"
+                >
+                    0 đ
+                </strong>
+
+            </div>
+
+
+            <div class="reading">
+
+                <div class="reading-title">
+                    📝 Giá bằng chữ
+                </div>
+
+                <div
+                    id="readingReverseText"
+                    class="reading-text"
+                >
+                    Chưa có kết quả.
+                </div>
+
+            </div>
+
+
+            <div class="copy-area">
+
+                <button
+                    class="btn-copy"
+                    onclick="copyBeforeVat()"
+                >
+                    📋 Sao chép giá trước VAT
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+
+
+    <!-- ==============================
+         CARD 3
+         TRA CỨU TÊN XUẤT HÓA ĐƠN
+    ============================== -->
+
+    <div class="card invoice-search-card">
+
+        <div class="card-title">
+            <div class="icon">🔎</div>
+            <h2>Tìm kiếm tên xuất hóa đơn</h2>
+        </div>
+
+        <p class="search-help">
+            Nhập một phần tên cần tìm. Hệ thống sẽ tìm theo ký tự trong toàn bộ dữ liệu của Google Sheets
+            và hiển thị các dòng phù hợp trong cửa sổ kết quả.
+        </p>
+
+        <div class="search-row">
+            <input
+                type="text"
+                id="invoiceSearchInput"
+                placeholder="Nhập tên hoặc ký tự cần tìm..."
+                autocomplete="off"
+                onkeydown="if(event.key === 'Enter') searchInvoiceName()"
+            >
+            <button class="btn-primary" onclick="searchInvoiceName()">
+                🔎 Tìm kiếm
+            </button>
+        </div>
+
+        <div id="invoiceSearchStatus" class="search-status">
+            Chưa thực hiện tìm kiếm.
+        </div>
+    </div>
+
+
+    <!-- ==============================
+         DIALOG KẾT QUẢ TÌM KIẾM
+    ============================== -->
+
+    <div id="invoiceDialog" class="invoice-dialog" onclick="closeInvoiceDialog(event)">
+        <div class="invoice-dialog-box" onclick="event.stopPropagation()">
+
+            <div class="invoice-dialog-header">
+                <h3 id="invoiceDialogTitle">Kết quả tìm kiếm</h3>
+                <button
+                    class="invoice-close"
+                    type="button"
+                    onclick="closeInvoiceDialog()"
+                    aria-label="Đóng"
+                >×</button>
+            </div>
+
+            <div id="invoiceDialogContent" class="invoice-dialog-content">
+                <div class="invoice-empty">Chưa có dữ liệu.</div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- ==============================
+         NOTE
+    ============================== -->
+
+    <div class="card">
+
+        <div class="note">
+
+            💡 <strong>Cách tính:</strong><br>
+
+            Giá sau VAT = Giá trước VAT × 1,08<br>
+
+            Giá trước VAT = Giá sau VAT ÷ 1,08
+
+        </div>
+
+    </div>
+
+
+
+    <div class="footer">
+        Công cụ tính VAT 8% • HTML + CSS + JavaScript
+    </div>
+
+</div>
+
+
+
+<script>
+
+    /* ==========================================
+       CẤU HÌNH
+    ========================================== */
+
+    const VAT = 0.08;
+
+    let currentBeforeVat = 0;
+    let currentAfterVat = 0;
+
+
+
+    /* ==========================================
+       LẤY GIÁ TRỊ INPUT
+    ========================================== */
+
+    function getNumber(id) {
+
+        const input =
+            document.getElementById(id);
+
+        let value =
+            input.value
+                .replace(/\./g, "")
+                .replace(/,/g, "")
+                .replace(/\s/g, "");
+
+        return Number(value) || 0;
+    }
+
+
+
+    /* ==========================================
+       FORMAT INPUT TIỀN
+    ========================================== */
+
+    function formatInput(input) {
+
+        let value =
+            input.value.replace(/\D/g, "");
+
+        if (value === "") {
+
+            input.value = "";
+
+            return;
+        }
+
+        input.value =
+            Number(value).toLocaleString("vi-VN");
+    }
+
+
+
+    /* ==========================================
+       FORMAT TIỀN
+    ========================================== */
+
+    function formatMoney(number) {
+
+        return Math.round(number)
+            .toLocaleString("vi-VN") + " đ";
+    }
+
+
+
+    /* ==========================================
+       TÍNH TRƯỚC VAT → SAU VAT
+    ========================================== */
+
+    function calculateBeforeVat() {
+
+        const before =
+            getNumber("beforeVat");
+
+
+        if (before <= 0) {
+
+            alert(
+                "Vui lòng nhập giá trước VAT!"
+            );
+
+            return;
+        }
+
+
+        const vat =
+            before * VAT;
+
+        const after =
+            before + vat;
+
+
+        currentBeforeVat =
+            Math.round(before);
+
+        currentAfterVat =
+            Math.round(after);
+
+
+        document.getElementById(
+            "beforeValue"
+        ).textContent =
+            formatMoney(before);
+
+
+        document.getElementById(
+            "vatValue"
+        ).textContent =
+            formatMoney(vat);
+
+
+        document.getElementById(
+            "afterValue"
+        ).textContent =
+            formatMoney(after);
+
+
+        document.getElementById(
+            "readingText"
+        ).textContent =
+            numberToVietnamese(
+                Math.round(after)
+            );
+
+
+        document.getElementById(
+            "resultBefore"
+        ).classList.add("show");
+    }
+
+
+
+    /* ==========================================
+       TÍNH SAU VAT → TRƯỚC VAT
+    ========================================== */
+
+    function calculateAfterVat() {
+
+        const after =
+            getNumber("afterVat");
+
+
+        if (after <= 0) {
+
+            alert(
+                "Vui lòng nhập giá sau VAT!"
+            );
+
+            return;
+        }
+
+
+        const before =
+            after / (1 + VAT);
+
+        const vat =
+            after - before;
+
+
+        currentAfterVat =
+            Math.round(after);
+
+        currentBeforeVat =
+            Math.round(before);
+
+
+        document.getElementById(
+            "afterInputValue"
+        ).textContent =
+            formatMoney(after);
+
+
+        document.getElementById(
+            "vatReverseValue"
+        ).textContent =
+            formatMoney(vat);
+
+
+        document.getElementById(
+            "beforeReverseValue"
+        ).textContent =
+            formatMoney(before);
+
+
+        document.getElementById(
+            "readingReverseText"
+        ).textContent =
+            numberToVietnamese(
+                Math.round(before)
+            );
+
+
+        document.getElementById(
+            "resultAfter"
+        ).classList.add("show");
+    }
+
+
+
+    /* ==========================================
+       XÓA Ô 1
+    ========================================== */
+
+    function clearBeforeVat() {
+
+        document.getElementById(
+            "beforeVat"
+        ).value = "";
+
+
+        document.getElementById(
+            "resultBefore"
+        ).classList.remove("show");
+
+
+        currentBeforeVat = 0;
+        currentAfterVat = 0;
+    }
+
+
+
+    /* ==========================================
+       XÓA Ô 2
+    ========================================== */
+
+    function clearAfterVat() {
+
+        document.getElementById(
+            "afterVat"
+        ).value = "";
+
+
+        document.getElementById(
+            "resultAfter"
+        ).classList.remove("show");
+
+
+        currentBeforeVat = 0;
+        currentAfterVat = 0;
+    }
+
+
+
+    /* ==========================================
+       SAO CHÉP GIÁ SAU VAT
+    ========================================== */
+
+    function copyAfterVat() {
+
+        if (!currentAfterVat) {
+
+            return;
+        }
+
+
+        const text =
+            Math.round(currentAfterVat)
+                .toLocaleString("vi-VN") + " đ";
+
+
+        copyText(text);
+    }
+
+
+
+    /* ==========================================
+       SAO CHÉP GIÁ TRƯỚC VAT
+    ========================================== */
+
+    function copyBeforeVat() {
+
+        if (!currentBeforeVat) {
+
+            return;
+        }
+
+
+        const text =
+            Math.round(currentBeforeVat)
+                .toLocaleString("vi-VN") + " đ";
+
+
+        copyText(text);
+    }
+
+
+
+    /* ==========================================
+       COPY TEXT
+    ========================================== */
+
+    function copyText(text) {
+
+        if (
+            navigator.clipboard &&
+            window.isSecureContext
+        ) {
+
+            navigator.clipboard
+                .writeText(text)
+                .then(function () {
+
+                    showCopyMessage();
+
+                })
+                .catch(function () {
+
+                    fallbackCopy(text);
+
+                });
+
+        } else {
+
+            fallbackCopy(text);
+        }
+    }
+
+
+
+    /* ==========================================
+       COPY FALLBACK
+    ========================================== */
+
+    function fallbackCopy(text) {
+
+        const textarea =
+            document.createElement("textarea");
+
+        textarea.value = text;
+
+        textarea.style.position = "fixed";
+
+        textarea.style.left = "-9999px";
+
+        document.body.appendChild(textarea);
+
+        textarea.select();
+
+        document.execCommand("copy");
+
+        document.body.removeChild(textarea);
+
+        showCopyMessage();
+    }
+
+
+
+    /* ==========================================
+       THÔNG BÁO COPY
+    ========================================== */
+
+    function showCopyMessage() {
+
+        alert("Đã sao chép giá tiền!");
+    }
+
+
+
+    /* ==========================================
+       ĐỌC SỐ THÀNH CHỮ
+    ========================================== */
+
+    function numberToVietnamese(number) {
+
+        number =
+            Math.round(number);
+
+
+        if (number === 0) {
+
+            return "Không đồng";
+        }
+
+
+        const units = [
+            "",
+            "nghìn",
+            "triệu",
+            "tỷ",
+            "nghìn tỷ",
+            "triệu tỷ"
+        ];
+
+
+        let groups = [];
+
+
+        while (number > 0) {
+
+            groups.unshift(
+                number % 1000
+            );
+
+            number =
+                Math.floor(number / 1000);
+        }
+
+
+        let result = [];
+
+
+        for (
+            let i = 0;
+            i < groups.length;
+            i++
+        ) {
+
+            const group =
+                groups[i];
+
+
+            if (group === 0) {
+
+                continue;
+            }
+
+
+            const unitIndex =
+                groups.length - i - 1;
+
+
+            let text =
+                readThreeDigits(
+                    group,
+                    i > 0
+                );
+
+
+            if (
+                units[unitIndex]
+            ) {
+
+                text +=
+                    " " +
+                    units[unitIndex];
+            }
+
+
+            result.push(text);
+        }
+
+
+        let finalText =
+            result.join(" ");
+
+
+        finalText =
+            finalText.charAt(0)
+                .toUpperCase() +
+            finalText.slice(1);
+
+
+        return finalText + " đồng";
+    }
+
+
+
+    /* ==========================================
+       ĐỌC 3 CHỮ SỐ
+    ========================================== */
+
+    function readThreeDigits(
+        number,
+        full
+    ) {
+
+        const ones = [
+            "không",
+            "một",
+            "hai",
+            "ba",
+            "bốn",
+            "năm",
+            "sáu",
+            "bảy",
+            "tám",
+            "chín"
+        ];
+
+
+        const hundred =
+            Math.floor(number / 100);
+
+
+        const ten =
+            Math.floor(
+                (number % 100) / 10
+            );
+
+
+        const one =
+            number % 10;
+
+
+        let result = [];
+
+
+        /* HÀNG TRĂM */
+
+        if (hundred > 0) {
+
+            result.push(
+                ones[hundred]
+            );
+
+            result.push("trăm");
+
+        } else if (
+            full &&
+            number > 0
+        ) {
+
+            result.push(
+                "không trăm"
+            );
+        }
+
+
+
+        /* HÀNG CHỤC */
+
+        if (ten > 1) {
+
+            result.push(
+                ones[ten]
+            );
+
+            result.push("mươi");
+
+
+            if (one === 1) {
+
+                result.push("mốt");
+
+            } else if (one === 4) {
+
+                result.push("tư");
+
+            } else if (one === 5) {
+
+                result.push("lăm");
+
+            } else if (one > 0) {
+
+                result.push(
+                    ones[one]
+                );
+            }
+
+        }
+
+
+        /* MƯỜI */
+
+        else if (ten === 1) {
+
+            result.push("mười");
+
+
+            if (one === 5) {
+
+                result.push("lăm");
+
+            } else if (one > 0) {
+
+                result.push(
+                    ones[one]
+                );
+            }
+        }
+
+
+        /* HÀNG ĐƠN VỊ */
+
+        else if (one > 0) {
+
+            if (
+                hundred > 0 ||
+                full
+            ) {
+
+                result.push("lẻ");
+            }
+
+
+            result.push(
+                ones[one]
+            );
+        }
+
+
+        return result.join(" ");
+    }
+
+
+
+    /* ==========================================
+       ENTER ĐỂ TÍNH
+    ========================================== */
+
+    document
+        .getElementById("beforeVat")
+        .addEventListener(
+            "input",
+            function () {
+
+                formatInput(this);
+
+            }
+        );
+
+
+    document
+        .getElementById("afterVat")
+        .addEventListener(
+            "input",
+            function () {
+
+                formatInput(this);
+
+            }
+        );
+
+
+    document
+        .getElementById("beforeVat")
+        .addEventListener(
+            "keydown",
+            function (event) {
+
+                if (
+                    event.key === "Enter"
+                ) {
+
+                    calculateBeforeVat();
+                }
+
+            }
+        );
+
+
+    document
+        .getElementById("afterVat")
+        .addEventListener(
+            "keydown",
+            function (event) {
+
+                if (
+                    event.key === "Enter"
+                ) {
+
+                    calculateAfterVat();
+                }
+
+            }
+        );
+
+
+    /* ==========================================
+       TRA CỨU TÊN XUẤT HÓA ĐƠN TỪ GOOGLE SHEETS
+    ========================================== */
+
+    const INVOICE_SHEET_ID = "1gBEDsQ5fCdvOyBnPhmWv1HgwpyMrLnhM";
+    const INVOICE_SHEET_GID = "1634168443";
+
+    let invoiceSheetRows = null;
+    let invoiceSheetLoading = false;
+
+    function normalizeSearchText(value) {
+        return String(value ?? "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .trim();
+    }
+
+    function getGoogleSheetUrl() {
+        return (
+            "https://docs.google.com/spreadsheets/d/" +
+            INVOICE_SHEET_ID +
+            "/gviz/tq?tqx=out:json&gid=" +
+            INVOICE_SHEET_GID
+        );
+    }
+
+    async function loadInvoiceSheet() {
+        if (invoiceSheetRows) return invoiceSheetRows;
+        if (invoiceSheetLoading) {
+            throw new Error("Dữ liệu đang được tải, vui lòng thử lại sau vài giây.");
+        }
+
+        invoiceSheetLoading = true;
+
+        try {
+            const response = await fetch(getGoogleSheetUrl(), {
+                method: "GET",
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                throw new Error("Không thể kết nối tới Google Sheets.");
+            }
+
+            const text = await response.text();
+
+            // Google Visualization API trả về dạng:
+            // /*O_o*/ google.visualization.Query.setResponse({...});
+            const match = text.match(/setResponse\(([\s\S]*)\);?\s*$/);
+
+            if (!match) {
+                throw new Error(
+                    "Google Sheets không trả dữ liệu đọc được. " +
+                    "Hãy kiểm tra quyền chia sẻ của bảng tính."
+                );
+            }
+
+            const data = JSON.parse(match[1]);
+            const table = data?.table;
+
+            if (!table) {
+                throw new Error("Không tìm thấy dữ liệu trong Google Sheets.");
+            }
+
+            const headers = (table.cols || []).map((col, index) => {
+                return col.label || col.id || ("Cột " + (index + 1));
+            });
+
+            const rows = (table.rows || []).map((row) => {
+                return (headers || []).map((_, index) => {
+                    const cell = row.c?.[index];
+                    return cell?.f ?? cell?.v ?? "";
+                });
+            });
+
+            invoiceSheetRows = {
+                headers,
+                rows
+            };
+
+            return invoiceSheetRows;
+
+        } finally {
+            invoiceSheetLoading = false;
+        }
+    }
+
+    async function searchInvoiceName() {
+        const input = document.getElementById("invoiceSearchInput");
+        const status = document.getElementById("invoiceSearchStatus");
+        const keyword = input.value.trim();
+
+        if (!keyword) {
+            status.textContent = "Vui lòng nhập tên hoặc ký tự cần tìm.";
+            input.focus();
+            return;
+        }
+
+        status.textContent = "⏳ Đang tải dữ liệu và tìm kiếm...";
+        showInvoiceDialog(
+            "Đang tìm kiếm",
+            '<div class="invoice-empty">⏳ Đang tải dữ liệu từ Google Sheets...</div>'
+        );
+
+        try {
+            const data = await loadInvoiceSheet();
+            const key = normalizeSearchText(keyword);
+
+            const results = data.rows
+                .map((row, rowIndex) => ({
+                    row,
+                    rowNumber: rowIndex + 2
+                }))
+                .filter(item => {
+                    const rowText = item.row
+                        .map(cell => String(cell ?? ""))
+                        .join(" ");
+
+                    const normalizedRow = normalizeSearchText(rowText);
+
+                    // Tìm ký tự trong toàn bộ dòng
+                    const matchesKeyword = item.row.some(cell =>
+                        normalizeSearchText(cell).includes(key)
+                    );
+
+                    return matchesKeyword;
+                });
+
+            status.textContent =
+                `Đã tìm thấy ${results.length} dòng phù hợp với "${keyword}".`;
+
+            renderInvoiceSearchResults(
+                keyword,
+                data.headers,
+                results
+            );
+
+        } catch (error) {
+            console.error(error);
+
+            status.textContent = "Không thể tìm dữ liệu Google Sheets.";
+            showInvoiceDialog(
+                "Không thể tìm kiếm",
+                `<div class="invoice-empty">
+                    ❌ ${escapeHtml(error.message || "Có lỗi xảy ra.")}<br><br>
+                    <small>
+                        Nếu bảng tính đang ở chế độ riêng tư, hãy chia sẻ bảng tính
+                        ở chế độ cho phép người có liên kết xem dữ liệu.
+                    </small>
+                </div>`
+            );
+        }
+    }
+
+    function renderInvoiceSearchResults(keyword, headers, results) {
+        if (!results.length) {
+            showInvoiceDialog(
+                `Không tìm thấy: "${keyword}"`,
+                `<div class="invoice-empty">
+                    Không có dòng nào chứa ký tự <strong>${escapeHtml(keyword)}</strong>.
+                </div>`
+            );
+            return;
+        }
+
+        const limitedResults = results.slice(0, 100);
+
+        const html = limitedResults.map((item, index) => {
+            const cells = item.row.map((cell, colIndex) => `
+                <tr>
+                    <th>${escapeHtml(headers[colIndex] || ("Cột " + (colIndex + 1)))}</th>
+                    <td>${highlightSearchText(cell, keyword)}</td>
+                </tr>
+            `).join("");
+
+            // Chỉ sao chép dữ liệu ở cột B (index 1)
+            const copyData = String(item.row[1] ?? "").trim();
+
+            return `
+                <div class="invoice-result">
+                    <div class="invoice-result-title">Kết quả ${index + 1} • Dòng ${item.rowNumber}</div>
+                    <div class="invoice-table-wrap">
+                        <table class="invoice-table"><tbody>${cells}</tbody></table>
+                    </div>
+                    <button type="button" class="invoice-copy-btn" onclick='copyInvoiceResult(${JSON.stringify(copyData)})'>📋 Sao chép hàng B</button>
+                </div>
+            `;
+        }).join("");
+
+        const note = results.length > 100
+            ? `<div class="search-status">
+                Đang hiển thị 100/${results.length} kết quả đầu tiên.
+              </div>`
+            : "";
+
+        showInvoiceDialog(
+            `Tìm thấy ${results.length} kết quả`,
+            html + note
+        );
+    }
+
+    function highlightSearchText(value, keyword) {
+        const text = String(value ?? "");
+        const safeText = escapeHtml(text);
+
+        if (!keyword) return safeText;
+
+        const escapedKeyword = escapeRegExp(keyword);
+        const regex = new RegExp(`(${escapedKeyword})`, "gi");
+
+        return safeText.replace(regex, "<mark>$1</mark>");
+    }
+
+    function escapeRegExp(value) {
+        return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function escapeHtml(value) {
+        return String(value ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    function copyInvoiceResult(text) { copyText(text); alert("Đã sao chép kết quả tìm kiếm!"); }
+
+    function showInvoiceDialog(title, content) {
+        document.getElementById("invoiceDialogTitle").textContent = title;
+        document.getElementById("invoiceDialogContent").innerHTML = content;
+        document.getElementById("invoiceDialog").classList.add("show");
+        document.body.style.overflow = "hidden";
+    }
+
+    function closeInvoiceDialog(event) {
+        if (event && event.target !== document.getElementById("invoiceDialog")) {
+            return;
+        }
+
+        document.getElementById("invoiceDialog").classList.remove("show");
+        document.body.style.overflow = "";
+    }
+
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape") {
+            closeInvoiceDialog();
+        }
+    });
+
+
+
+
+    </script>
+
+</body>
+
+</html>
+```
